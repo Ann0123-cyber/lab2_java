@@ -103,17 +103,38 @@ class WordCounterTest {
     }
 
     @Test
-    @DisplayName("countWords keeps digits and mixed alphanumeric words")
-    void countWordsKeepsDigitsAndMixedWords() {
-        List<String> lines = List.of("abc123 2025 ABC123");
-        assertEquals(Map.of("abc123", 2, "2025", 1), wordCounter.countWords(lines));
+    @DisplayName("countWords treats a sequence of digits as a word")
+    void countWordsKeepsNumbers() {
+        List<String> lines = List.of("2025 2025");
+        assertEquals(Map.of("2025", 2), wordCounter.countWords(lines));
     }
 
     @Test
-    @DisplayName("countWords excludes Cyrillic and other non-Latin characters")
-    void countWordsExcludesNonLatinCharacters() {
-        List<String> lines = List.of("привіт java світ, café_ü");
-        assertEquals(Map.of("java", 1, "caf", 1), wordCounter.countWords(lines));
+    @DisplayName("countWords keeps mixed letters and digits as one word")
+    void countWordsKeepsMixedAlphanumericWords() {
+        List<String> lines = List.of("abc123 abc123");
+        assertEquals(Map.of("abc123", 2), wordCounter.countWords(lines));
+    }
+
+    @Test
+    @DisplayName("countWords excludes Cyrillic words")
+    void countWordsExcludesCyrillicWords() {
+        List<String> lines = List.of("привіт java світ");
+        assertEquals(Map.of("java", 1), wordCounter.countWords(lines));
+    }
+
+    @Test
+    @DisplayName("countWords treats non-Latin letters as separators")
+    void countWordsTreatsNonLatinLettersAsSeparators() {
+        List<String> lines = List.of("café");
+        assertEquals(Map.of("caf", 1), wordCounter.countWords(lines));
+    }
+
+    @Test
+    @DisplayName("countWords treats underscore as a separator")
+    void countWordsTreatsUnderscoreAsSeparator() {
+        List<String> lines = List.of("snake_case");
+        assertEquals(Map.of("snake", 1, "case", 1), wordCounter.countWords(lines));
     }
 
     @Test
